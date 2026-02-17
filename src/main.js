@@ -227,31 +227,28 @@ function renderDashboard() {
               <p class="text-gray-400 text-xs">Este es el reporte del corte quincenal. Las cifras definitivas se confirmaran al cierre de mes.</p>
             </div>
           </div>
-          <div class="flex-1 bg-cunpollo-dark-gray rounded-lg px-4 py-3 flex items-start gap-3 border border-gray-700">
-            <span class="text-cunpollo-yellow text-lg leading-none mt-0.5 shrink-0">&#128230;</span>
-            <div>
-              <p class="text-white text-sm font-semibold">Reporte de Inventario</p>
-              <p class="text-gray-400 text-xs">Manana se enviara el reporte con los montos en inventario para complementar este corte.</p>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- SECCION 2: KPIs -->
       <section class="fade-in fade-in-delay-1">
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           ${kpiCard('Venta Total', $(D.ventaTotal), 'border-t-4 border-cunpollo-yellow', 'text-cunpollo-yellow')}
-          ${kpiCard('Total Egresos', `${$(D.totalEgresos)}`, 'border-t-4 border-cunpollo-red', 'text-cunpollo-red', '102.3%')}
+          ${kpiCard('Egresos Operativos', `${$(D.totalEgresos - D.iva)}`, 'border-t-4 border-cunpollo-red', 'text-cunpollo-red', 'sin IVA')}
+          ${kpiCard('IVA (100%)', `${$(D.iva)}`, 'border-t-4 border-cunpollo-red bg-red-50', 'text-cunpollo-red', 'obligacion fiscal')}
           ${kpiCard('Utilidad Bruta', `${$(D.utilidadBrutaConIVA)}`, 'border-t-4 border-danger bg-red-50', 'text-danger', pct(D.utilidadBrutaConIVAPct), 'con IVA 100%')}
           ${kpiCard('Utilidad Ajustada', `${$(D.utilidadAjustadaSinIVA)}`, 'border-t-4 border-success', 'text-success', pct(D.utilidadAjustadaSinIVAPct), 'deduccion 50% IVA')}
-          ${kpiCard('Avance vs Forecast', `${D.avanceForecast}%`, 'border-t-4 border-cunpollo-yellow col-span-2 lg:col-span-1', 'text-cunpollo-yellow', `de ${$(D.forecast)}`)}
+          ${kpiCard('Avance vs Forecast', `${D.avanceForecast}%`, 'border-t-4 border-cunpollo-yellow', 'text-cunpollo-yellow', `de ${$(D.forecast)}`)}
         </div>
         <div class="mt-4 bg-yellow-50 border border-cunpollo-yellow/40 rounded-xl p-3 sm:p-4 text-xs sm:text-sm text-gray-700 leading-relaxed">
-          <span class="font-semibold text-cunpollo-black">Nota sobre la Utilidad Bruta:</span>
-          El resultado negativo de ${$(D.utilidadBrutaConIVA)} refleja el escenario conservador donde el IVA (${$(D.iva)}) se paga al 100%.
-          Con una deduccion fiscal del 50% del IVA, la utilidad estimada es de
+          <span class="font-semibold text-cunpollo-black">Sobre el Total de Egresos:</span>
+          Los egresos totales son <span class="font-bold text-cunpollo-black">${$(D.totalEgresos)}</span>, compuestos por
+          <span class="font-bold text-cunpollo-black">${$(D.totalEgresos - D.iva)}</span> de gastos operativos (insumos, nomina, servicios, etc.) +
+          <span class="font-bold text-cunpollo-black">${$(D.iva)}</span> de IVA.
+          El IVA <span class="font-bold">no es un gasto operativo</span>, es una obligacion fiscal. Por eso se separa: la utilidad bruta sin IVA es
+          <span class="font-bold text-success">${$(D.utilidadBrutaDetallada)} (${D.utilidadBrutaDetalladaPct}%)</span>.
+          En el escenario conservador (IVA al 100%) la utilidad es ${$(D.utilidadBrutaConIVA)}, pero con deduccion del 50% sube a
           <span class="font-bold text-success">${$(D.utilidadAjustadaSinIVA)} (${pct(D.utilidadAjustadaSinIVAPct)})</span>.
-          Este reporte utiliza el escenario conservador (IVA al 100%) para reflejar el egreso maximo posible. El ejemplo de deduccion al 50% se muestra como referencia.
         </div>
       </section>
 
