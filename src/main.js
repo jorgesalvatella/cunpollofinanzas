@@ -17,6 +17,21 @@ function pct(value) {
   return sign + value.toFixed(1) + '%';
 }
 
+// --- Mobile card builders ---
+function mobileCard(title, rows, accent = '') {
+  const accentClass = accent === 'red' ? 'border-l-cunpollo-red' : accent === 'green' ? 'border-l-success' : 'border-l-gray-200';
+  const items = rows.map(([label, value, cls = '']) =>
+    `<div class="flex justify-between items-baseline gap-2">
+      <span class="text-gray-500 text-xs">${label}</span>
+      <span class="text-xs font-semibold tabular-nums ${cls}">${value}</span>
+    </div>`
+  ).join('');
+  return `<div class="bg-white rounded-lg border border-gray-100 border-l-4 ${accentClass} p-3 shadow-sm">
+    <p class="font-semibold text-sm mb-2">${title}</p>
+    <div class="space-y-1">${items}</div>
+  </div>`;
+}
+
 // --- Logo ---
 const logo = `<img src="/logo.png" alt="CUNPOLLO" class="h-12 sm:h-16 w-auto" />`;
 const logoLarge = `<img src="/logo.png" alt="CUNPOLLO" class="h-16 sm:h-20 w-auto mx-auto" />`;
@@ -84,6 +99,7 @@ function renderLogin() {
 // DASHBOARD
 // =====================
 function renderDashboard() {
+  // --- Table rows (desktop) ---
   const deptRows = D.resumenDepartamento.map((r) => {
     const total = r.efectivo + r.transferencia;
     const p = ((total / D.totalEgresos) * 100).toFixed(1);
@@ -123,15 +139,67 @@ function renderDashboard() {
     <td class="text-right tabular-nums ${r.pct < 0 ? 'text-danger' : 'text-success'}">${pct(r.pct)}</td>
   </tr>`).join('');
 
+  // --- Mobile cards ---
+  const deptCards = D.resumenDepartamento.map((r) => {
+    const total = r.efectivo + r.transferencia;
+    if (total === 0) return '';
+    const p = ((total / D.totalEgresos) * 100).toFixed(1);
+    return mobileCard(r.concepto, [
+      ['Efectivo', $(r.efectivo)],
+      ['Transferencia', $(r.transferencia)],
+      ['Gran Total', $(total), 'font-bold'],
+      ['%', p + '%'],
+    ]);
+  }).filter(Boolean).join('');
+
+  const desgloseCards = D.desgloseEgresos.map((r) => {
+    const total = r.efectivo + r.transferencia;
+    if (total === 0) return '';
+    const p = ((total / D.totalEgresos) * 100).toFixed(1);
+    return mobileCard(r.grupo, [
+      ['Efectivo', $(r.efectivo)],
+      ['Transferencia', $(r.transferencia)],
+      ['Gran Total', $(total), 'font-bold'],
+      ['%', p + '%'],
+    ]);
+  }).filter(Boolean).join('');
+
+  const alimBarCards = D.alimentosVsBar.map((r) => {
+    const color = r.concepto === 'Alimentos' ? '' : '';
+    return mobileCard(r.concepto, [
+      ['% Venta Total', r.pctVenta + '%'],
+      ['Venta Estimada', $(r.ventaEstimada)],
+      ['Gasto', $(r.gasto)],
+      ['% Gasto vs Venta', r.pctGastoVsVenta + '%', 'font-bold'],
+    ]);
+  }).join('');
+
+  const escenarioCards = D.escenariosIVA.map((r) => {
+    const accent = r.utilidad < 0 ? 'red' : 'green';
+    return `<div class="bg-cunpollo-dark-gray rounded-lg border border-gray-700 border-l-4 ${r.utilidad < 0 ? 'border-l-cunpollo-red' : 'border-l-success'} p-3">
+      <p class="font-semibold text-sm text-white mb-2">${r.escenario}</p>
+      <div class="space-y-1">
+        <div class="flex justify-between"><span class="text-gray-400 text-xs">Egresos</span><span class="text-white text-xs tabular-nums">${$(r.egresos)}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400 text-xs">Utilidad</span><span class="text-xs font-bold tabular-nums ${r.utilidad < 0 ? 'text-danger' : 'text-success'}">${$(r.utilidad)}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400 text-xs">%</span><span class="text-xs font-bold tabular-nums ${r.pct < 0 ? 'text-danger' : 'text-success'}">${pct(r.pct)}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+
   app.innerHTML = `
   <div class="min-h-screen bg-cunpollo-gray">
     <!-- Header -->
     <header class="bg-white border-b border-gray-200 sticky top-0 z-50 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3 shrink-0">${logo}</div>
-        <button id="btn-logout" class="text-sm text-gray-500 hover:text-cunpollo-red transition-colors font-medium whitespace-nowrap">
-          Cerrar Sesion
-        </button>
+        <nav class="flex items-center gap-2 sm:gap-4">
+          <a href="/gastos.html" class="text-sm text-cunpollo-yellow hover:text-cunpollo-red transition-colors font-medium whitespace-nowrap">
+            Desglose Gastos
+          </a>
+          <button id="btn-logout" class="text-sm text-gray-500 hover:text-cunpollo-red transition-colors font-medium whitespace-nowrap">
+            Cerrar Sesion
+          </button>
+        </nav>
       </div>
     </header>
 
@@ -176,7 +244,6 @@ function renderDashboard() {
           ${kpiCard('Utilidad Ajustada', `${$(D.utilidadAjustadaSinIVA)}`, 'border-t-4 border-success', 'text-success', pct(D.utilidadAjustadaSinIVAPct), 'deduccion 50% IVA')}
           ${kpiCard('Avance vs Forecast', `${D.avanceForecast}%`, 'border-t-4 border-cunpollo-yellow col-span-2 lg:col-span-1', 'text-cunpollo-yellow', `de ${$(D.forecast)}`)}
         </div>
-        <!-- Callout -->
         <div class="mt-4 bg-yellow-50 border border-cunpollo-yellow/40 rounded-xl p-3 sm:p-4 text-xs sm:text-sm text-gray-700 leading-relaxed">
           <span class="font-semibold text-cunpollo-black">Nota sobre la Utilidad Bruta:</span>
           El resultado negativo de ${$(D.utilidadBrutaConIVA)} refleja el escenario conservador donde el IVA (${$(D.iva)}) se paga al 100%.
@@ -186,10 +253,21 @@ function renderDashboard() {
         </div>
       </section>
 
-      <!-- SECCION 3: Resumen de Ventas por Departamento -->
+      <!-- SECCION 3: Resumen de Egresos por Departamento -->
       <section class="card fade-in fade-in-delay-2">
         <h2 class="text-base sm:text-lg font-bold mb-3 sm:mb-4">Resumen de Egresos por Departamento</h2>
-        <div class="table-wrap">
+        <!-- Mobile: cards -->
+        <div class="md:hidden space-y-2">
+          ${deptCards}
+          <!-- Totals -->
+          <div class="bg-gray-50 rounded-lg p-3 border border-gray-200 space-y-2 mt-3">
+            <div class="flex justify-between"><span class="text-sm font-bold">Total Egresos</span><span class="text-sm font-bold tabular-nums">${$(D.totalEgresos)}</span></div>
+            <div class="flex justify-between"><span class="text-sm font-bold text-danger">Utilidad Bruta (IVA 100%)</span><span class="text-sm font-bold text-danger tabular-nums">${$(D.utilidadBrutaConIVA)}</span></div>
+            <div class="flex justify-between"><span class="text-sm font-bold text-success">Utilidad Ajustada (50% IVA)</span><span class="text-sm font-bold text-success tabular-nums">${$(D.utilidadAjustadaSinIVA)}</span></div>
+          </div>
+        </div>
+        <!-- Desktop: table -->
+        <div class="hidden md:block table-wrap">
           <table class="data-table">
             <thead><tr>
               <th>Concepto</th>
@@ -198,25 +276,20 @@ function renderDashboard() {
               <th class="text-right">Gran Total</th>
               <th class="text-right">%</th>
             </tr></thead>
-            <tbody>
-              ${deptRows}
-            </tbody>
+            <tbody>${deptRows}</tbody>
             <tfoot class="font-bold text-xs sm:text-sm">
               <tr class="bg-gray-50">
-                <td>Total Egresos</td>
-                <td colspan="2"></td>
+                <td>Total Egresos</td><td colspan="2"></td>
                 <td class="text-right tabular-nums">${$(D.totalEgresos)}</td>
                 <td class="text-right">102.3%</td>
               </tr>
               <tr class="bg-red-50">
-                <td class="text-danger">Utilidad Bruta <span class="hidden sm:inline">(con IVA al 100%)</span></td>
-                <td colspan="2"></td>
+                <td class="text-danger">Utilidad Bruta (con IVA al 100%)</td><td colspan="2"></td>
                 <td class="text-right text-danger tabular-nums">${$(D.utilidadBrutaConIVA)}</td>
                 <td class="text-right text-danger">${pct(D.utilidadBrutaConIVAPct)}</td>
               </tr>
               <tr class="bg-green-50">
-                <td class="text-success">Utilidad Ajustada <span class="hidden sm:inline">(deduccion 50% IVA)</span></td>
-                <td colspan="2"></td>
+                <td class="text-success">Utilidad Ajustada (deduccion 50% IVA)</td><td colspan="2"></td>
                 <td class="text-right text-success tabular-nums">${$(D.utilidadAjustadaSinIVA)}</td>
                 <td class="text-right text-success">${pct(D.utilidadAjustadaSinIVAPct)}</td>
               </tr>
@@ -235,37 +308,41 @@ function renderDashboard() {
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 fade-in fade-in-delay-3">
         <div class="card">
           <h3 class="text-sm sm:text-base font-bold mb-3">Efectivo a Entregar</h3>
-          <div class="overflow-x-auto">
+          <!-- Mobile -->
+          <div class="md:hidden space-y-2">
+            <div class="flex justify-between py-1.5 border-b border-gray-100"><span class="text-xs text-gray-500">Ingreso</span><span class="text-xs font-semibold tabular-nums">${$(D.flujoEfectivo.ingreso)}</span></div>
+            <div class="flex justify-between py-1.5 border-b border-gray-100"><span class="text-xs text-gray-500">Egreso</span><span class="text-xs font-semibold tabular-nums">${$(D.flujoEfectivo.egreso)}</span></div>
+            <div class="flex justify-between py-1.5"><span class="text-sm font-bold">Total</span><span class="text-sm font-bold text-success tabular-nums">${$(D.flujoEfectivo.total)}</span></div>
+          </div>
+          <!-- Desktop -->
+          <div class="hidden md:block overflow-x-auto">
             <table class="data-table !min-w-0 w-full">
               <thead><tr><th>Concepto</th><th class="text-right">Monto</th></tr></thead>
               <tbody>
                 <tr><td>Ingreso</td><td class="text-right tabular-nums">${$(D.flujoEfectivo.ingreso)}</td></tr>
                 <tr><td>Egreso</td><td class="text-right tabular-nums">${$(D.flujoEfectivo.egreso)}</td></tr>
               </tbody>
-              <tfoot>
-                <tr class="font-bold">
-                  <td>Total</td>
-                  <td class="text-right text-success tabular-nums">${$(D.flujoEfectivo.total)}</td>
-                </tr>
-              </tfoot>
+              <tfoot><tr class="font-bold"><td>Total</td><td class="text-right text-success tabular-nums">${$(D.flujoEfectivo.total)}</td></tr></tfoot>
             </table>
           </div>
         </div>
         <div class="card">
           <h3 class="text-sm sm:text-base font-bold mb-3">Gasto en Tarjeta</h3>
-          <div class="overflow-x-auto">
+          <!-- Mobile -->
+          <div class="md:hidden space-y-2">
+            <div class="flex justify-between py-1.5 border-b border-gray-100"><span class="text-xs text-gray-500">Ingreso</span><span class="text-xs font-semibold tabular-nums">${$(D.flujoTarjeta.ingreso)}</span></div>
+            <div class="flex justify-between py-1.5 border-b border-gray-100"><span class="text-xs text-gray-500">Egreso</span><span class="text-xs font-semibold tabular-nums">${$(D.flujoTarjeta.egreso)}</span></div>
+            <div class="flex justify-between py-1.5"><span class="text-sm font-bold">Total</span><span class="text-sm font-bold text-success tabular-nums">${$(D.flujoTarjeta.total)}</span></div>
+          </div>
+          <!-- Desktop -->
+          <div class="hidden md:block overflow-x-auto">
             <table class="data-table !min-w-0 w-full">
               <thead><tr><th>Concepto</th><th class="text-right">Monto</th></tr></thead>
               <tbody>
                 <tr><td>Ingreso</td><td class="text-right tabular-nums">${$(D.flujoTarjeta.ingreso)}</td></tr>
                 <tr><td>Egreso</td><td class="text-right tabular-nums">${$(D.flujoTarjeta.egreso)}</td></tr>
               </tbody>
-              <tfoot>
-                <tr class="font-bold">
-                  <td>Total</td>
-                  <td class="text-right text-success tabular-nums">${$(D.flujoTarjeta.total)}</td>
-                </tr>
-              </tfoot>
+              <tfoot><tr class="font-bold"><td>Total</td><td class="text-right text-success tabular-nums">${$(D.flujoTarjeta.total)}</td></tr></tfoot>
             </table>
           </div>
         </div>
@@ -298,8 +375,21 @@ function renderDashboard() {
 
       <!-- SECCION 6: Desglose Detallado -->
       <section class="card fade-in fade-in-delay-5">
-        <h2 class="text-base sm:text-lg font-bold mb-3 sm:mb-4">Desglose Detallado de Egresos por Grupo</h2>
-        <div class="table-wrap">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 sm:mb-4">
+          <h2 class="text-base sm:text-lg font-bold">Desglose Detallado de Egresos por Grupo</h2>
+          <a href="/gastos.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cunpollo-yellow text-cunpollo-black text-xs sm:text-sm font-bold rounded-lg hover:bg-yellow-400 transition-colors whitespace-nowrap self-start">
+            Ver detalle por concepto &rarr;
+          </a>
+        </div>
+        <!-- Mobile: cards -->
+        <div class="md:hidden space-y-2">
+          ${desgloseCards}
+          <div class="bg-green-50 rounded-lg p-3 border border-green-200 mt-3">
+            <div class="flex justify-between"><span class="text-sm font-bold text-success">Utilidad Bruta (sin IVA)</span><span class="text-sm font-bold text-success tabular-nums">${$(D.utilidadBrutaDetallada)} (${D.utilidadBrutaDetalladaPct}%)</span></div>
+          </div>
+        </div>
+        <!-- Desktop: table -->
+        <div class="hidden md:block table-wrap">
           <table class="data-table">
             <thead><tr>
               <th>Grupo</th>
@@ -308,18 +398,18 @@ function renderDashboard() {
               <th class="text-right">Gran Total</th>
               <th class="text-right">%</th>
             </tr></thead>
-            <tbody>
-              ${desgloseRows}
-            </tbody>
+            <tbody>${desgloseRows}</tbody>
             <tfoot>
               <tr class="font-bold bg-green-50">
-                <td class="text-success">Utilidad Bruta (detallada)</td>
-                <td colspan="2"></td>
+                <td class="text-success">Utilidad Bruta (sin IVA)</td><td colspan="2"></td>
                 <td class="text-right text-success tabular-nums">${$(D.utilidadBrutaDetallada)}</td>
                 <td class="text-right text-success">${D.utilidadBrutaDetalladaPct}%</td>
               </tr>
             </tfoot>
           </table>
+        </div>
+        <div class="mt-3 sm:mt-4 bg-gray-100 border border-gray-300 rounded-lg p-3 sm:p-4 text-xs sm:text-sm text-gray-700">
+          <span class="font-bold text-cunpollo-black">Importante sobre este desglose:</span> Esta tabla <span class="font-bold text-cunpollo-black">NO incluye el IVA</span> (${$(D.iva)}) como linea de gasto. A diferencia del concentrado general de arriba — donde el IVA si esta contemplado y genera la utilidad negativa de ${$(D.utilidadBrutaConIVA)} — aqui la utilidad de <span class="font-bold text-success">${$(D.utilidadBrutaDetallada)}</span> refleja unicamente <span class="font-bold text-cunpollo-black">ventas menos gastos operativos directos</span>.
         </div>
         <div class="mt-3 sm:mt-4 space-y-2 sm:space-y-3">
           <div class="bg-gray-100 border border-gray-300 rounded-lg p-3 sm:p-4 text-xs sm:text-sm text-gray-700">
@@ -334,7 +424,10 @@ function renderDashboard() {
       <!-- SECCION 7: Alimentos/Bar vs Ventas -->
       <section class="card fade-in">
         <h2 class="text-base sm:text-lg font-bold mb-3 sm:mb-4">Alimentos / Bar vs Ventas</h2>
-        <div class="table-wrap">
+        <!-- Mobile: cards -->
+        <div class="md:hidden space-y-2">${alimBarCards}</div>
+        <!-- Desktop: table -->
+        <div class="hidden md:block table-wrap">
           <table class="data-table">
             <thead><tr>
               <th>Concepto</th>
@@ -438,8 +531,11 @@ function renderDashboard() {
           <p class="text-gray-300 text-xs sm:text-sm mb-3 sm:mb-4">
             El IVA de ${$(D.iva)} se incluye como egreso en este reporte para reflejar el escenario conservador donde se paga el 100%.
           </p>
-          <div class="overflow-x-auto -mx-4 px-4 sm:-mx-6 sm:px-6">
-            <table class="w-full text-xs sm:text-sm min-w-[420px]">
+          <!-- Mobile: cards -->
+          <div class="md:hidden space-y-2">${escenarioCards}</div>
+          <!-- Desktop: table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm">
               <thead>
                 <tr class="text-gray-400 text-[10px] sm:text-xs uppercase tracking-wider">
                   <th class="text-left px-2 sm:px-3 py-2">Escenario</th>
@@ -448,14 +544,25 @@ function renderDashboard() {
                   <th class="text-right px-2 sm:px-3 py-2">%</th>
                 </tr>
               </thead>
-              <tbody class="text-white">
-                ${escenarioRows}
-              </tbody>
+              <tbody class="text-white">${escenarioRows}</tbody>
             </table>
           </div>
           <p class="text-gray-400 text-xs sm:text-sm mt-3 sm:mt-4">
             Con el ejercicio de deducciones fiscales (ejemplo al 50%), la operacion es <span class="text-success font-bold">POSITIVA</span>. El porcentaje real de deduccion dependera del correcto ejercicio fiscal.
           </p>
+        </div>
+      </section>
+
+      <!-- Nota Software Administrativo -->
+      <section class="fade-in">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 flex items-start gap-3 sm:gap-4">
+          <span class="text-cunpollo-yellow text-xl sm:text-2xl leading-none mt-0.5 shrink-0">&#128187;</span>
+          <div>
+            <p class="text-sm sm:text-base font-bold text-cunpollo-black mb-1">Sistema Administrativo Interno</p>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+              Para la gestion interna de Administracion se ha desarrollado un <span class="font-bold text-cunpollo-black">software en Visual Basic</span> en el cual <span class="font-bold text-cunpollo-black">todas las operaciones estan siendo registradas</span> y se almacena el concentrado de todos los periodos. Este sistema permite eficientar al maximo el manejo administrativo, garantizando trazabilidad y control total de la informacion financiera.
+            </p>
+          </div>
         </div>
       </section>
 
