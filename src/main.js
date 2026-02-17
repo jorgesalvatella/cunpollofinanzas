@@ -192,12 +192,14 @@ function renderDashboard() {
     <header class="bg-white border-b border-gray-200 sticky top-0 z-50 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3 shrink-0">${logo}</div>
-        <nav class="flex items-center gap-2 sm:gap-4">
-          <a href="/gastos.html" class="text-sm text-cunpollo-yellow hover:text-cunpollo-red transition-colors font-medium whitespace-nowrap">
-            Desglose Gastos
+        <nav class="flex items-center gap-2 sm:gap-3">
+          <a href="/gastos.html" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 bg-cunpollo-yellow text-cunpollo-black text-xs sm:text-sm font-bold rounded-lg hover:bg-yellow-400 active:scale-[0.97] transition-all shadow-sm whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Conceptos
           </a>
-          <button id="btn-logout" class="text-sm text-gray-500 hover:text-cunpollo-red transition-colors font-medium whitespace-nowrap">
-            Cerrar Sesion
+          <button id="btn-logout" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 bg-gray-100 text-gray-600 text-xs sm:text-sm font-medium rounded-lg hover:bg-cunpollo-red hover:text-white active:scale-[0.97] transition-all whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Salir
           </button>
         </nav>
       </div>
@@ -377,8 +379,8 @@ function renderDashboard() {
       <section class="card fade-in fade-in-delay-5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 sm:mb-4">
           <h2 class="text-base sm:text-lg font-bold">Desglose Detallado de Egresos por Grupo</h2>
-          <a href="/gastos.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cunpollo-yellow text-cunpollo-black text-xs sm:text-sm font-bold rounded-lg hover:bg-yellow-400 transition-colors whitespace-nowrap self-start">
-            Ver detalle por concepto &rarr;
+          <a href="/gastos.html#gastos-diarios" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cunpollo-yellow text-cunpollo-black text-xs sm:text-sm font-bold rounded-lg hover:bg-yellow-400 transition-colors whitespace-nowrap self-start">
+            Ver conceptos de Gastos Diarios &rarr;
           </a>
         </div>
         <!-- Mobile: cards -->
