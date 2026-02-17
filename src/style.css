@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6;
+  }
+  .table-wrap {
+    @apply overflow-x-auto -mx-4 px-4 sm:-mx-6 sm:px-6;
+  }
+  .data-table {
+    @apply w-full text-xs sm:text-sm border-collapse min-w-[520px];
+  }
+  .data-table thead th {
+    @apply text-left px-2 sm:px-4 py-2 sm:py-3 bg-cunpollo-gray text-gray-600 font-semibold text-[10px] sm:text-xs uppercase tracking-wider border-b border-gray-200 whitespace-nowrap;
+  }
+  .data-table tbody td {
+    @apply px-2 sm:px-4 py-2 sm:py-3 border-b border-gray-50;
+  }
+  .data-table tbody tr {
+    @apply transition-colors duration-150;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-yellow-50/50;
+  }
+  .data-table tfoot td {
+    @apply px-2 sm:px-4 py-2 sm:py-3;
+  }
+  .kpi-card {
+    @apply bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-5 flex flex-col gap-1 min-w-0;
+  }
+}
+
+/* Fade-in animation */
+.fade-in {
+  animation: fadeInUp 0.5s ease-out both;
+}
+.fade-in-delay-1 { animation-delay: 0.1s; }
+.fade-in-delay-2 { animation-delay: 0.2s; }
+.fade-in-delay-3 { animation-delay: 0.3s; }
+.fade-in-delay-4 { animation-delay: 0.4s; }
+.fade-in-delay-5 { animation-delay: 0.5s; }
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Progress bar animation */
+@keyframes progressFill {
+  from { width: 0%; }
+}
+.progress-fill {
+  animation: progressFill 1.5s ease-out both;
+  animation-delay: 0.5s;
+}
+
+/* Print styles */
+@media print {
+  body {
+    background: white !important;
+    font-size: 11px;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #E5E7EB !important;
+    break-inside: avoid;
+  }
+  .fade-in {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .progress-fill {
+    animation: none !important;
+  }
+}
